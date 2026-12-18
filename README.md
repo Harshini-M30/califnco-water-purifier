@@ -90,7 +90,7 @@ Key design decisions:
 | Auth + DB | Firebase Auth + Firestore (Spark plan) | free, realtime |
 | Backend | Vercel serverless functions (Next.js route handlers) | Cloud Functions require the paid Blaze plan |
 | Push | Expo Push Service → FCM v1 | free; uses Firebase Cloud Messaging on Android |
-| Images | Hugging Face FLUX.1-schnell (generation) + Cloudinary (hosting) | Firebase Storage is not free |
+| Images | FLUX.1-schnell on Cloudflare Workers AI (generation) + Cloudinary (hosting) | Hugging Face Inference now needs paid credits; Cloudflare has a free daily allowance. Firebase Storage is not free |
 | Payments | Razorpay Test Mode | no KYC needed |
 | Maps | Leaflet + OpenStreetMap / CARTO tiles + Nominatim | no API key or credit card |
 | SMS / Email | TextBee (Android SMS gateway) / EmailJS | free |

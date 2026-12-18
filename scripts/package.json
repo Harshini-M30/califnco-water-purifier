@@ -8,7 +8,6 @@
     "create-admin": "node create-admin.js"
   },
   "dependencies": {
-    "@huggingface/inference": "^4.14.3",
     "firebase-admin": "^14.7.0"
   }
 }

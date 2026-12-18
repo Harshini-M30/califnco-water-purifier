@@ -1,5 +1,6 @@
 // Seeds the 56-product catalogue into Firestore.
-// For every product an AI image is generated from its description (Hugging Face FLUX.1-schnell),
+// For every product an AI image is generated from its description (FLUX.1-schnell on
+// Cloudflare Workers AI — free daily allowance; Hugging Face Inference now requires paid credits),
 // uploaded to Cloudinary (free image hosting) and its URL stored in products/{id}.imageUrl.
 // Re-running is safe: images already on Cloudinary are reused.
 //
@@ -12,7 +13,7 @@ import { CATALOG } from './catalog.js';
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith('--only='))?.split('=')[1];
 const forceImages = args.includes('--force-images');
-const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: secret, HF_TOKEN } = env;
+const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: secret, CLOUDFLARE_ACCOUNT_ID: cfAccount, CLOUDFLARE_API_TOKEN: cfToken } = env;
 const cloudAuth = 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,16 +23,18 @@ async function existingImage(publicId) {
 }
 
 async function generateImage(prompt) {
+  if (!cfAccount || !cfToken) throw new Error('CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN missing in .env');
   for (let attempt = 1; attempt <= 4; attempt++) {
-    const r = await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${HF_TOKEN}`, 'Content-Type': 'application/json', Accept: 'image/jpeg' },
-      body: JSON.stringify({ inputs: prompt, parameters: { width: 768, height: 768, num_inference_steps: 4 } }),
+      headers: { Authorization: `Bearer ${cfToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, steps: 6 }),
     });
-    if (r.ok && r.headers.get('content-type')?.startsWith('image/')) return Buffer.from(await r.arrayBuffer());
-    const msg = await r.text();
-    if (r.status === 402) throw new Error('Hugging Face free credits exhausted: ' + msg.slice(0, 160));
-    console.warn(`  HF attempt ${attempt} failed (${r.status}): ${msg.slice(0, 120)}`);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.result?.image) return Buffer.from(j.result.image, 'base64');
+    const msg = JSON.stringify(j.errors || j).slice(0, 160);
+    if (r.status === 429 || /neuron|quota|limit/i.test(msg)) console.warn('  daily free limit reached?', msg);
+    console.warn(`  attempt ${attempt} failed (${r.status}): ${msg}`);
     await sleep(4000 * attempt);
   }
   throw new Error('Image generation failed');
@@ -63,7 +66,6 @@ async function seedOne(p) {
   if (url) {
     console.log(`• ${p.name} — image exists`);
   } else {
-    if (!HF_TOKEN) throw new Error('HF_TOKEN missing in .env');
     console.log(`• ${p.name} — generating image…`);
     url = await uploadToCloudinary(await generateImage(p.imagePrompt), publicId);
   }
