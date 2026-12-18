@@ -50,6 +50,37 @@ export async function sendEmail(templateKey, params) {
 }
 
 /**
+ * All order details for the EmailJS templates. Several aliases per field so any
+ * common template variable name ({{customer_name}}, {{total_amount}}, ...) is filled.
+ * Money values are plain numbers because the templates print the ₹ sign themselves.
+ */
+export function orderEmailParams(order, orderId, paymentId) {
+  const num = (n) => Number(n || 0).toLocaleString('en-IN');
+  const a = order.address || {};
+  const address = [a.house, a.area, a.landmark, a.city, a.pincode].filter(Boolean).join(', ');
+  const products = (order.items || []).map((i) => `${i.name} × ${i.qty} — ₹${num(i.price * i.qty)}`).join('\n');
+  const date = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  const p = {
+    customer_name: order.userName, customer_email: order.userEmail, customer_phone: order.userPhone,
+    order_id: orderId, order_date: date, payment_method: 'Razorpay (Test Mode)', payment_status: 'Paid',
+    payment_id: paymentId, products, subtotal: num(order.subtotal), delivery_charges: num(order.deliveryFee),
+    discount: num(order.discount), total_amount: num(order.total), delivery_address: address,
+    order_type: order.isBulk ? 'Dealer bulk order' : 'Customer order',
+  };
+  return {
+    ...p,
+    name: p.customer_name, user_name: p.customer_name, email: p.customer_email, user_email: p.customer_email,
+    phone: p.customer_phone, user_phone: p.customer_phone, mobile: p.customer_phone,
+    order_number: orderId, date, order_time: date, transaction_id: paymentId, status: p.payment_status,
+    items: products, order_items: products, product_list: products, product_details: products,
+    sub_total: p.subtotal, delivery_charge: p.delivery_charges, delivery_fee: p.delivery_charges,
+    shipping_charges: p.delivery_charges, delivery: p.delivery_charges,
+    total: p.total_amount, grand_total: p.total_amount, amount: p.total_amount, order_total: p.total_amount,
+    address, shipping_address: address, customer_address: address,
+  };
+}
+
+/**
  * Notify one user on every channel they have.
  * @param {string} uid
  * @param {{title:string, body:string, type:string, orderId?:string, sms?:string, email?:object}} n

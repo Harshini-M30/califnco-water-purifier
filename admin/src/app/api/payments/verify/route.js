@@ -3,7 +3,7 @@
 import { adminDb, FieldValue } from '@/lib/server/firebaseAdmin';
 import { handler, HttpError } from '@/lib/server/http';
 import { verifySignature } from '@/lib/server/razorpay';
-import { notifyAdmins, notifyUser } from '@/lib/server/notify';
+import { notifyAdmins, notifyUser, orderEmailParams } from '@/lib/server/notify';
 
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
@@ -48,6 +48,7 @@ export const POST = handler(async ({ body, caller }) => {
   if (!order.alreadyPaid) {
     const items = order.items.map((i) => `${i.qty} x ${i.name}`).join(', ');
     const addr = `${order.address.house}, ${order.address.area}`;
+    const details = orderEmailParams(order, orderId, razorpay_payment_id);
     await Promise.allSettled([
       notifyUser(order.userId, {
         type: 'order',
@@ -56,12 +57,8 @@ export const POST = handler(async ({ body, caller }) => {
         body: `Payment of ${inr(order.total)} received for order #${orderId}.`,
         sms: `Califnco: Your order #${orderId} for ${inr(order.total)} is confirmed. Payment ID ${razorpay_payment_id}. Thank you!`,
         email: {
+          ...details,
           subject: `Order #${orderId} confirmed`,
-          order_id: orderId,
-          amount: inr(order.total),
-          items,
-          address: addr,
-          payment_id: razorpay_payment_id,
           message: `Thank you for your order! We received ${inr(order.total)} for: ${items}. It will be delivered to ${addr}.`,
         },
       }),
@@ -70,15 +67,8 @@ export const POST = handler(async ({ body, caller }) => {
         body: `${order.userName} paid ${inr(order.total)}`,
         data: { orderId },
         email: {
+          ...details,
           subject: `New order #${orderId} — ${inr(order.total)}`,
-          order_id: orderId,
-          amount: inr(order.total),
-          items,
-          address: addr,
-          customer_name: order.userName,
-          customer_email: order.userEmail,
-          customer_phone: order.userPhone,
-          payment_id: razorpay_payment_id,
           message: `${order.userName} (${order.role}) placed order #${orderId} for ${inr(order.total)}: ${items}.`,
         },
       }),
