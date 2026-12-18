@@ -1,0 +1,54 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCx4BxfDCz0YYe7Qy51q3w_sqyfcH1cEpg",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "califnco-water-purifier-c60e2.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "califnco-water-purifier-c60e2",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "califnco-water-purifier-c60e2.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "454036330440",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:454036330440:web:f93661b45b6caa6d3ad2fd",
+        "EXPO_PUBLIC_API_URL": "https://califnco-admin-harshini.vercel.app"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCx4BxfDCz0YYe7Qy51q3w_sqyfcH1cEpg",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "califnco-water-purifier-c60e2.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "califnco-water-purifier-c60e2",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "califnco-water-purifier-c60e2.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "454036330440",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:454036330440:web:f93661b45b6caa6d3ad2fd",
+        "EXPO_PUBLIC_API_URL": "https://califnco-admin-harshini.vercel.app"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCx4BxfDCz0YYe7Qy51q3w_sqyfcH1cEpg",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "califnco-water-purifier-c60e2.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "califnco-water-purifier-c60e2",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "califnco-water-purifier-c60e2.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "454036330440",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:454036330440:web:f93661b45b6caa6d3ad2fd",
+        "EXPO_PUBLIC_API_URL": "https://califnco-admin-harshini.vercel.app"
+      },
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

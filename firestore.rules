@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// Califnco security model
+// - Roles live in users/{uid}.role and can only be set by trusted server code (Admin SDK) or at sign-up
+//   as 'customer' / 'dealer' (dealers always start as 'pending').
+// - Orders, payments and service bookings are created only by the backend (Vercel API routes),
+//   so prices and payment status can never be forged from a client.
+// - Admins (role == 'admin') can read everything and update operational fields.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().role == 'admin';
+    }
+    function owns() { return signedIn() && resource.data.userId == request.auth.uid; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && (
+          (request.resource.data.role == 'customer' && !('dealerStatus' in request.resource.data))
+          || (request.resource.data.role == 'dealer' && request.resource.data.dealerStatus == 'pending')
+        )
+        && !('referralUsed' in request.resource.data)
+        && !('address' in request.resource.data);
+      // Users may edit their own name / phone / push token / avatar only.
+      allow update: if (isSelf(uid) && onlyChanges(['name', 'phone', 'pushToken', 'updatedAt'])) || isAdmin();
+      allow delete: if false;
+    }
+
+    match /dealers/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.isActive == false;
+      allow update, delete: if false; // approval only through /api/admin/dealers/decision
+    }
+
+    match /products/{id} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() && onlyChanges(['stock', 'isActive', 'price', 'wholesalePrice', 'updatedAt']);
+    }
+
+    match /orders/{id} {
+      allow read: if owns() || isAdmin();
+      allow write: if false; // created and updated only by the backend
+    }
+
+    match /payments/{id} {
+      allow read: if owns() || isAdmin();
+      allow write: if false;
+    }
+
+    match /serviceBookings/{id} {
+      allow read: if owns() || isAdmin();
+      allow write: if false;
+    }
+
+    match /notifications/{id} {
+      allow read: if owns();
+      allow update: if owns() && onlyChanges(['read']);
+      allow create, delete: if false;
+    }
+
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

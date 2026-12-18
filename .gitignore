@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules/
+*serviceAccount*.json
+.expo/
+.next/
+.vercel/
+dist/
+build/
+
+# local-only
+/google-services.json
+.claude/

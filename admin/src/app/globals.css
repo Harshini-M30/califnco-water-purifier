@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: #f4f8fc;
+  color: #0e1b2a;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-in { animation: toast-in 0.3s ease-out; }
+
+@keyframes row-flash {
+  from { background-color: #dcfce7; }
+  to { background-color: transparent; }
+}
+.row-new { animation: row-flash 3s ease-out; }
