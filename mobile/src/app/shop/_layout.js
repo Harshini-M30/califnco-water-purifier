@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useTheme } from '../../context/ThemeContext';
+import { fonts, shadow } from '../../constants/theme';
 
 export default function ShopLayout() {
   const { user, profile } = useAuth();
@@ -23,11 +24,12 @@ export default function ShopLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 62, paddingBottom: 8 },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 66, paddingBottom: 10, paddingTop: 6, ...shadow(colors.shadow, 2) },
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '800' },
+        headerTitleStyle: { fontFamily: fonts.extrabold, fontSize: 20 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: isDealer ? 'Wholesale' : 'Shop', headerShown: false, tabBarIcon: icon('water') }} />

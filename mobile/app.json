@@ -46,7 +46,8 @@
           "locationWhenInUsePermission": "Allow Califnco to use your location to pick a delivery address."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-splash-screen"
     ],
     "experiments": {
       "typedRoutes": false

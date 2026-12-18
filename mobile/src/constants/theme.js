@@ -1,38 +1,73 @@
+// Premium palette: deep ocean navy + electric blue + aqua teal.
 export const palette = {
-  primary: '#0B6BCB',
-  primaryDark: '#084F96',
-  accent: '#00B3A4',
-  success: '#1E9E5A',
-  warning: '#E89B0C',
-  danger: '#D93B3B',
+  primary: '#0E6BE8',
+  primaryDark: '#0B2545',
+  accent: '#14B8A6',
+  gold: '#F5B544',
+  success: '#16A34A',
+  warning: '#E8930C',
+  danger: '#DC3545',
+};
+
+export const gradients = {
+  hero: ['#0B2545', '#0E4DA4', '#0E6BE8'],
+  dealer: ['#063B3A', '#0B7A72', '#14B8A6'],
+  brand: ['#0E6BE8', '#14B8A6'],
+  offer1: ['#0E6BE8', '#3B8BFF'],
+  offer2: ['#0B7A72', '#14B8A6'],
+  offer3: ['#7C3AED', '#C084FC'],
 };
 
 export const lightColors = {
   ...palette,
-  background: '#F4F8FC',
+  background: '#F5F7FB',
   surface: '#FFFFFF',
-  surfaceAlt: '#EAF2FB',
-  text: '#0E1B2A',
-  textMuted: '#5B6B7E',
-  border: '#DCE6F0',
+  surfaceAlt: '#EEF3FB',
+  text: '#0B1B33',
+  textMuted: '#667892',
+  border: '#E4EAF3',
   imageBg: '#FFFFFF',
-  overlay: 'rgba(14,27,42,0.5)',
+  overlay: 'rgba(11,27,51,0.55)',
+  shadow: '#0B2545',
+  skeleton: '#E7EDF6',
 };
 
 export const darkColors = {
   ...palette,
-  primary: '#3D8FE6',
-  background: '#0B1220',
-  surface: '#141E30',
-  surfaceAlt: '#1B2840',
-  text: '#EAF1FA',
-  textMuted: '#93A4BA',
-  border: '#243350',
+  primary: '#4D94FF',
+  background: '#070D1A',
+  surface: '#111A2C',
+  surfaceAlt: '#18233A',
+  text: '#EEF3FB',
+  textMuted: '#8E9DB5',
+  border: '#1F2B44',
   imageBg: '#FFFFFF',
-  overlay: 'rgba(0,0,0,0.6)',
+  overlay: 'rgba(0,0,0,0.65)',
+  shadow: '#000000',
+  skeleton: '#1A2540',
 };
 
-export const radius = { sm: 8, md: 12, lg: 18, xl: 24, pill: 999 };
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  extrabold: 'Inter_800ExtraBold',
+};
+
+/** Maps a numeric fontWeight to the matching Inter family (custom fonts ignore fontWeight on Android). */
+export const fontForWeight = (w) =>
+  ({ '400': fonts.regular, normal: fonts.regular, '500': fonts.medium, '600': fonts.semibold, '700': fonts.bold, bold: fonts.bold, '800': fonts.extrabold, '900': fonts.extrabold })[String(w)] || fonts.regular;
+
+export const shadow = (color = '#0B2545', level = 1) => ({
+  shadowColor: color,
+  shadowOpacity: 0.06 * level,
+  shadowRadius: 8 * level,
+  shadowOffset: { width: 0, height: 3 * level },
+  elevation: 2 * level,
+});
+
+export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 };
 export const spacing = (n) => n * 4;
 
 export const ORDER_STATUSES = ['placed', 'confirmed', 'shipped', 'delivered'];

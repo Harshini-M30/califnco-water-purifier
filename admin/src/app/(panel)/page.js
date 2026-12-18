@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { Badge, Card, Live, PageHeader, Stat } from '@/components/ui';
 import { fmtDate, inr, toDate, useLiveCollection } from '@/lib/client';
+import { Clock, IndianRupee, ShoppingCart, Store } from 'lucide-react';
 
 export default function Dashboard() {
   const orders = useLiveCollection('orders');
@@ -41,10 +42,10 @@ export default function Dashboard() {
       <PageHeader title="Dashboard" subtitle="Everything happening across the Califnco app, in real time." right={<Live />} />
       {orders.error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{orders.error}</p>}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Total revenue" value={inr(s.revenue)} hint={`${inr(s.todayRevenue)} today`} accent="text-emerald-600" />
-        <Stat label="Paid orders" value={s.paidCount} hint={`${s.bulk} bulk dealer orders`} />
-        <Stat label="To process" value={s.toShip} hint="Placed / confirmed" accent="text-amber-600" />
-        <Stat label="Pending dealers" value={s.pendingDealers} hint={`${s.openService} open service requests`} accent="text-sky-600" />
+        <Stat label="Total revenue" value={inr(s.revenue)} hint={`${inr(s.todayRevenue)} today`} icon={IndianRupee} tone="green" />
+        <Stat label="Paid orders" value={s.paidCount} hint={`${s.bulk} bulk dealer orders`} icon={ShoppingCart} tone="blue" />
+        <Stat label="To process" value={s.toShip} hint="Placed / confirmed" icon={Clock} tone="amber" />
+        <Stat label="Pending dealers" value={s.pendingDealers} hint={`${s.openService} open service requests`} icon={Store} tone="violet" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -53,7 +54,7 @@ export default function Dashboard() {
           <div className="mt-6 flex h-44 items-end gap-3">
             {s.last7.map((d) => (
               <div key={d.label} className="flex flex-1 flex-col items-center gap-2">
-                <div className="w-full rounded-t-md bg-gradient-to-t from-sky-600 to-teal-400 transition-all" style={{ height: `${Math.max(4, (d.value / max) * 150)}px` }} title={inr(d.value)} />
+                <div className="w-full rounded-t-md bg-gradient-to-t from-blue-600 to-teal-400 transition-all" style={{ height: `${Math.max(4, (d.value / max) * 150)}px` }} title={inr(d.value)} />
                 <span className="text-xs text-slate-500">{d.label}</span>
               </div>
             ))}

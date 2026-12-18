@@ -30,22 +30,37 @@ export function Badge({ status, children }) {
 }
 
 export function Card({ className = '', children }) {
-  return <div className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(11,37,69,0.04),0_8px_24px_-12px_rgba(11,37,69,0.12)] ${className}`}>{children}</div>;
 }
 
-export function Stat({ label, value, hint, accent = 'text-slate-900' }) {
+export function Stat({ label, value, hint, accent = 'text-slate-900', icon: Icon, tone = 'blue' }) {
+  const tones = {
+    blue: 'from-blue-500 to-blue-600',
+    green: 'from-emerald-500 to-teal-500',
+    amber: 'from-amber-400 to-orange-500',
+    violet: 'from-violet-500 to-purple-600',
+  };
   return (
-    <Card className="p-5">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${accent}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    <Card className="relative overflow-hidden p-5">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-[13px] font-medium text-slate-500">{label}</p>
+          <p className={`mt-2 text-[26px] font-extrabold tracking-tight ${accent}`}>{value}</p>
+          {hint && <p className="mt-1 text-xs font-medium text-slate-400">{hint}</p>}
+        </div>
+        {Icon && (
+          <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg ${tones[tone]}`}>
+            <Icon className="h-5 w-5" />
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
 
 export function Button({ variant = 'primary', className = '', loading, children, ...props }) {
   const styles = {
-    primary: 'bg-sky-600 hover:bg-sky-700 text-white',
+    primary: 'bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-md shadow-blue-600/20',
     success: 'bg-emerald-600 hover:bg-emerald-700 text-white',
     danger: 'bg-red-600 hover:bg-red-700 text-white',
     ghost: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200',
@@ -66,7 +81,7 @@ export function PageHeader({ title: t, subtitle, right }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t}</h1>
+        <h1 className="text-[28px] font-extrabold tracking-tight text-[#0B1B33]">{t}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {right}
@@ -82,7 +97,7 @@ export function Tabs({ value, onChange, options }) {
           key={o.value}
           onClick={() => onChange(o.value)}
           className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-            value === o.value ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            value === o.value ? 'bg-[#0B2545] text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
           {o.label}

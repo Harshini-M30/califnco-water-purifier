@@ -8,17 +8,18 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { inr } from '@/lib/client';
+import { Droplets, LayoutDashboard, LogOut, Package, Receipt, ShoppingBag, Store, Users, Wrench } from 'lucide-react';
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
 
 const NAV = [
-  { href: '/', label: 'Dashboard', icon: '📊' },
-  { href: '/orders', label: 'Orders', icon: '🧾' },
-  { href: '/dealers', label: 'Dealers', icon: '🏪' },
-  { href: '/service', label: 'Service Desk', icon: '🛠️' },
-  { href: '/products', label: 'Products', icon: '💧' },
-  { href: '/customers', label: 'Users', icon: '👥' },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/orders', label: 'Orders', icon: Receipt },
+  { href: '/dealers', label: 'Dealers', icon: Store },
+  { href: '/service', label: 'Service Desk', icon: Wrench },
+  { href: '/products', label: 'Products', icon: Package },
+  { href: '/customers', label: 'Users', icon: Users },
 ];
 
 function beep() {
@@ -99,14 +100,17 @@ export default function AdminShell({ children }) {
   return (
     <AdminContext.Provider value={state.admin}>
       <div className="flex min-h-screen">
-        <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-slate-900 text-slate-200 md:flex">
-          <div className="flex items-center gap-3 px-6 py-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 text-xl">💧</div>
+        <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-gradient-to-b from-[#0B2545] to-[#081a33] text-slate-300 md:flex">
+          <div className="flex items-center gap-3 px-6 py-7">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-teal-400 shadow-lg shadow-blue-900/40">
+              <Droplets className="h-6 w-6 text-white" />
+            </div>
             <div>
-              <p className="font-bold text-white">Califnco</p>
-              <p className="text-xs text-slate-400">Admin Panel</p>
+              <p className="text-[15px] font-extrabold tracking-wide text-white">CALIFNCO</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Admin console</p>
             </div>
           </div>
+          <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Manage</p>
           <nav className="flex-1 space-y-1 px-3">
             {NAV.map((n) => {
               const active = n.href === '/' ? pathname === '/' : pathname.startsWith(n.href);
@@ -114,21 +118,26 @@ export default function AdminShell({ children }) {
                 <Link
                   key={n.href}
                   href={n.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    active ? 'bg-sky-600 text-white' : 'hover:bg-slate-800'
+                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                    active ? 'bg-white/10 text-white shadow-inner ring-1 ring-white/10' : 'hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <span>{n.icon}</span>
+                  <n.icon className={`h-[18px] w-[18px] ${active ? 'text-teal-300' : 'text-slate-400'}`} />
                   {n.label}
                 </Link>
               );
             })}
           </nav>
-          <div className="border-t border-slate-800 p-4">
-            <p className="truncate text-sm font-semibold text-white">{state.admin.name}</p>
-            <p className="truncate text-xs text-slate-400">{state.admin.email}</p>
-            <button onClick={() => signOut(auth)} className="mt-3 text-xs font-semibold text-sky-400 hover:text-sky-300">
-              Sign out →
+          <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-teal-400 text-sm font-bold text-white">
+              {state.admin.name?.[0] || 'A'}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-white">{state.admin.name}</p>
+              <p className="truncate text-xs text-slate-400">{state.admin.email}</p>
+            </div>
+            <button onClick={() => signOut(auth)} title="Sign out" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white">
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </aside>
@@ -137,7 +146,7 @@ export default function AdminShell({ children }) {
           <div className="sticky top-0 z-10 flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
-                {n.icon} {n.label}
+                <n.icon className="mr-1 inline h-4 w-4" /> {n.label}
               </Link>
             ))}
           </div>
@@ -150,9 +159,9 @@ export default function AdminShell({ children }) {
           <Link
             key={t.id}
             href={`/orders?id=${t.id}`}
-            className="toast-in flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-4 text-sm font-semibold text-white shadow-2xl"
+            className="toast-in flex items-center gap-3 rounded-2xl bg-[#0B2545] px-5 py-4 text-sm font-semibold text-white shadow-2xl ring-1 ring-white/10"
           >
-            <span className="text-xl">🛒</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500"><ShoppingBag className="h-5 w-5" /></span>
             {t.text}
           </Link>
         ))}
