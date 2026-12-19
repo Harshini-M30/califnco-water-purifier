@@ -91,6 +91,24 @@ function LoginForm() {
   );
 }
 
+// Shown only when both values are set in the environment. They are public to anyone who opens this page.
+const DEMO = { email: process.env.NEXT_PUBLIC_DEMO_EMAIL, password: process.env.NEXT_PUBLIC_DEMO_PASSWORD };
+
+function DemoLogin({ className = '' }) {
+  if (!DEMO.email || !DEMO.password) return null;
+  return (
+    <div className={`w-full max-w-md rounded-2xl border border-white/15 bg-white/10 p-5 text-white ${className}`}>
+      <p className="text-sm font-bold text-gold">Demo admin login</p>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
+        <dt className="text-slate-300">Email</dt>
+        <dd className="select-all break-all font-semibold">{DEMO.email}</dd>
+        <dt className="text-slate-300">Password</dt>
+        <dd className="select-all break-all font-semibold">{DEMO.password}</dd>
+      </dl>
+    </div>
+  );
+}
+
 export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-navy-deep via-navy to-[#0e4da4] p-4 sm:p-8">
@@ -111,8 +129,9 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
+          <DemoLogin className="mt-8" />
         </div>
-        <div className="flex justify-center"><Suspense><LoginForm /></Suspense></div>
+        <div className="flex flex-col items-center gap-5"><Suspense><LoginForm /></Suspense><DemoLogin className="lg:hidden" /></div>
       </div>
     </div>
   );

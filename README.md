@@ -125,6 +125,8 @@ EMAILJS_ADMIN_TEMPLATE_ID=...
 EMAILJS_PUBLIC_KEY=...
 EMAILJS_PRIVATE_KEY=...        # needed for server-side requests (EmailJS > Account > Security)
 ADMIN_SIGNUP_CODE=...          # private code required to create an admin account (app or web panel)
+NEXT_PUBLIC_DEMO_EMAIL=...     # optional: demo login shown publicly on the admin sign-in page
+NEXT_PUBLIC_DEMO_PASSWORD=...  # optional: remove both to hide it
 ADMIN_EMAIL=admin@califnco.com  # gets order emails only while no other admin has signed up
 ```
 
