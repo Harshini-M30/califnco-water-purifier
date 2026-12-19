@@ -2,18 +2,20 @@ import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import StatusTimeline from '../../components/StatusTimeline';
-import { AppText, Badge, Button, Card, Divider, EmptyState, Loader, Row } from '../../components/ui';
+import { AppText, Badge, Button, Card, Divider, EmptyState, FadeIn, Loader, Row } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useDocument } from '../../lib/hooks';
 import { formatDate, formatINR, titleCase } from '../../lib/format';
-import { ORDER_STATUSES } from '../../constants/theme';
+import { ORDER_STATUSES, space } from '../../constants/theme';
 
 export default function OrderDetail() {
   const { id } = useLocalSearchParams();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const { data: o, loading } = useDocument('orders', id);
   const [busy, setBusy] = useState(null);
@@ -35,18 +37,19 @@ export default function OrderDetail() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
+    <ScrollView style={{ backgroundColor: colors.background }} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: space.gutter, paddingBottom: insets.bottom + 24 }}>
+      <FadeIn>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <View>
-            <AppText variant="h3">#{o.orderNumber}</AppText>
+            <AppText variant="h3">{o.orderNumber}</AppText>
             <AppText variant="small" muted>{formatDate(o.createdAt)}</AppText>
           </View>
           <Badge status={o.paymentStatus} label={`Payment ${titleCase(o.paymentStatus)}`} />
         </Row>
         {isAdmin && (
           <AppText variant="small" muted style={{ marginTop: 8 }}>
-            {o.userName} · {o.userEmail} · {o.userPhone} · {titleCase(o.role)}
+            {o.userName} ({titleCase(o.role)}){'\n'}{o.userEmail}{'\n'}{o.userPhone}
           </AppText>
         )}
       </Card>
@@ -76,7 +79,7 @@ export default function OrderDetail() {
             <Image source={{ uri: it.imageUrl }} style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: '#fff' }} contentFit="contain" />
             <View style={{ flex: 1, marginLeft: 10 }}>
               <AppText variant="small" numberOfLines={2}>{it.name}</AppText>
-              <AppText variant="small" muted>{it.qty} × {formatINR(it.price)}</AppText>
+              <AppText variant="small" muted>{it.qty} x {formatINR(it.price)}</AppText>
             </View>
             <AppText variant="label">{formatINR(it.qty * it.price)}</AppText>
           </Row>
@@ -99,6 +102,7 @@ export default function OrderDetail() {
           <AppText variant="small" muted style={{ marginTop: 10 }}>Payment ID: {o.razorpayPaymentId}</AppText>
         )}
       </Card>
+      </FadeIn>
     </ScrollView>
   );
 }

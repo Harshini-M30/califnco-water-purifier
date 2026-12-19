@@ -3,7 +3,7 @@
     "name": "Califnco",
     "slug": "califnco-water-purifier",
     "scheme": "califnco",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
       "package": "com.califnco.waterpurifier",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B2545",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,9 +19,7 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "POST_NOTIFICATIONS",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "POST_NOTIFICATIONS"
       ]
     },
     "ios": {
@@ -37,7 +35,8 @@
       [
         "expo-notifications",
         {
-          "color": "#0B6BCB"
+          "icon": "./assets/notification-icon.png",
+          "color": "#0E6BE8"
         }
       ],
       [
@@ -47,7 +46,14 @@
         }
       ],
       "expo-font",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0B2545"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

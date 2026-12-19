@@ -1,16 +1,23 @@
 import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { Animated, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
+import LargeHeader, { useLargeHeaderHeight } from '../../components/LargeHeader';
+import { useTabBarSpace } from '../../components/TabBar';
 import OrderCard from '../../components/OrderCard';
-import { AppText, Card, Chip, EmptyState, Loader, Screen } from '../../components/ui';
+import { AppText, Card, Chip, EmptyState, ListSkeleton, Screen } from '../../components/ui';
 import { useAllDocs } from '../../lib/hooks';
+import { useScreenScroll } from '../../lib/scroll';
+import { space } from '../../constants/theme';
 import { formatINR, titleCase } from '../../lib/format';
 
 const FILTERS = ['all', 'placed', 'confirmed', 'shipped', 'delivered', 'cancelled', 'unpaid'];
 
 export default function AdminOrders() {
   const { colors } = useTheme();
+  const headerHeight = useLargeHeaderHeight();
+  const tabSpace = useTabBarSpace();
+  const { scrollY, onScroll } = useScreenScroll();
   const { data, loading } = useAllDocs('orders');
   const [filter, setFilter] = useState('all');
 
@@ -27,20 +34,30 @@ export default function AdminOrders() {
     filter === 'all' ? true : filter === 'unpaid' ? o.paymentStatus !== 'paid' : o.paymentStatus === 'paid' && o.orderStatus === filter,
   );
 
-  if (loading) return <Loader />;
+  if (loading) {
+    return (
+      <Screen>
+        <View style={{ paddingTop: headerHeight, paddingHorizontal: space.gutter }}><ListSkeleton /></View>
+        <LargeHeader title="Orders" subtitle="New orders appear here live" scrollY={scrollY} />
+      </Screen>
+    );
+  }
   const stat = (label, value, color) => (
-    <Card style={{ flex: 1, padding: 12 }}>
-      <AppText variant="small" muted>{label}</AppText>
-      <AppText variant="h3" style={{ color, marginTop: 2 }}>{value}</AppText>
+    <Card style={{ flex: 1, padding: 14 }}>
+      <AppText variant="small" muted numberOfLines={1}>{label}</AppText>
+      <AppText variant="h3" numberOfLines={1} adjustsFontSizeToFit style={{ color, marginTop: 4 }}>{value}</AppText>
     </Card>
   );
 
   return (
     <Screen>
-      <FlatList
+      <Animated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
         data={list}
         keyExtractor={(o) => o.id}
-        contentContainerStyle={{ padding: 14, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: space.gutter, paddingBottom: tabSpace + 16, flexGrow: 1 }}
         ListHeaderComponent={
           <View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -48,7 +65,7 @@ export default function AdminOrders() {
               {stat('Paid orders', stats.paid, colors.primary)}
               {stat('To process', stats.pending, colors.warning)}
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 12 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 16, marginHorizontal: -space.gutter }} contentContainerStyle={{ paddingHorizontal: space.gutter }}>
               {FILTERS.map((f) => <Chip key={f} label={titleCase(f)} active={filter === f} onPress={() => setFilter(f)} />)}
             </ScrollView>
           </View>
@@ -58,6 +75,7 @@ export default function AdminOrders() {
         )}
         ListEmptyComponent={<EmptyState icon="receipt-outline" title="No orders" />}
       />
+      <LargeHeader title="Orders" subtitle="New orders appear here live" scrollY={scrollY} />
     </Screen>
   );
 }

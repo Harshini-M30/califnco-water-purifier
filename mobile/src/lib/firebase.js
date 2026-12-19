@@ -3,6 +3,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 import { initializeFirestore, getFirestore } from 'firebase/firestore';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const firebaseConfig = {
@@ -18,7 +19,7 @@ const isFirstInit = getApps().length === 0;
 export const app = isFirstInit ? initializeApp(firebaseConfig) : getApp();
 
 // Keep users signed in between app launches (fast refresh re-runs this module, so guard re-init).
-export const auth = isFirstInit
+export const auth = isFirstInit && Platform.OS !== 'web'
   ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
   : getAuth(app);
 

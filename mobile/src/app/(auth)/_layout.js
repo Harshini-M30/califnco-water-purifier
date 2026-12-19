@@ -4,5 +4,5 @@ import { useAuth } from '../../context/AuthContext';
 export default function AuthLayout() {
   const { user, profile } = useAuth();
   if (user && profile) return <Redirect href="/" />;
-  return <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />;
+  return <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }} />;
 }

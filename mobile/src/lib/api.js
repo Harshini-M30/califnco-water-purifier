@@ -4,16 +4,16 @@ import { auth } from './firebase';
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
 
-async function request(path, body) {
+async function request(path, body, { signedOut } = {}) {
   const user = auth.currentUser;
-  if (!user) throw new Error('Please sign in again.');
-  const token = await user.getIdToken();
+  if (!user && !signedOut) throw new Error('Please sign in again.');
+  const token = signedOut ? null : await user.getIdToken();
 
   let res;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
       body: JSON.stringify(body ?? {}),
     });
   } catch {
@@ -21,11 +21,12 @@ async function request(path, body) {
   }
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error(data.error || 'Our server had a problem. Please try again in a moment.');
   return data;
 }
 
 export const api = {
+  registerAdmin: (payload) => request('/api/auth/register-admin', payload, { signedOut: true }),
   createOrder: (payload) => request('/api/orders', payload),
   verifyPayment: (payload) => request('/api/payments/verify', payload),
   paymentFailed: (payload) => request('/api/payments/failed', payload),

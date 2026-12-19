@@ -13,6 +13,8 @@ export const gradients = {
   hero: ['#0B2545', '#0E4DA4', '#0E6BE8'],
   dealer: ['#063B3A', '#0B7A72', '#14B8A6'],
   brand: ['#0E6BE8', '#14B8A6'],
+  button: ['#0E5BD0', '#2A86FF'],
+  admin: ['#1E1B4B', '#4338CA', '#6366F1'],
   offer1: ['#0E6BE8', '#3B8BFF'],
   offer2: ['#0B7A72', '#14B8A6'],
   offer3: ['#7C3AED', '#C084FC'],
@@ -20,6 +22,7 @@ export const gradients = {
 
 export const lightColors = {
   ...palette,
+  primarySoft: '#E3EEFE',
   background: '#F5F7FB',
   surface: '#FFFFFF',
   surfaceAlt: '#EEF3FB',
@@ -35,6 +38,7 @@ export const lightColors = {
 export const darkColors = {
   ...palette,
   primary: '#4D94FF',
+  primarySoft: '#17305A',
   background: '#070D1A',
   surface: '#111A2C',
   surfaceAlt: '#18233A',
@@ -68,7 +72,8 @@ export const shadow = (color = '#0B2545', level = 1) => ({
 });
 
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 };
-export const spacing = (n) => n * 4;
+/** One spacing scale for every screen: screen edge, gap between cards, gap between sections. */
+export const space = { gutter: 16, gap: 12, section: 28 };
 
 export const ORDER_STATUSES = ['placed', 'confirmed', 'shipped', 'delivered'];
 export const SERVICE_TYPES = ['Installation', 'Repair', 'Filter Replacement', 'AMC Service', 'Water Quality Test'];
@@ -91,3 +96,5 @@ export const statusColor = (status) =>
     in_progress: palette.warning,
     completed: palette.success,
   })[status] || '#7A8797';
+
+export const WELCOME_KEY = 'califnco.welcome'; // set once the first-launch slides were seen

@@ -67,7 +67,7 @@ Everything runs on free tiers.
 Key design decisions:
 
 - **The client never sets prices or payment status.** Orders are created by `/api/orders`, which re-reads the prices from Firestore and uses wholesale prices for approved dealers. They are marked paid only after `/api/payments/verify` checks Razorpay's `HMAC_SHA256(order_id|payment_id, secret)`. The Firestore rules block every client write to `orders`, `payments` and `serviceBookings`.
-- **The client can't change its own role.** At sign-up a user can only be a `customer`, or a `dealer` with status `pending`. Only the server can approve a dealer. The admin role is assigned by [`scripts/create-admin.js`](scripts/create-admin.js).
+- **The client can't change its own role.** At sign-up a user can only be a `customer`, or a `dealer` with status `pending`. Only the server can approve a dealer. Admin accounts are created only on the server: by [`scripts/create-admin.js`](scripts/create-admin.js), or from the app's sign-up screen with the private access code (`ADMIN_SIGNUP_CODE`).
 - **The order ID is the Firestore document ID** (e.g. `CAL-261219-4821`), so the app, the admin panel and the Firestore console all show the same ID.
 - **Secrets stay on the server:** the Razorpay secret, the Firebase service account, the TextBee key and the EmailJS keys exist only as Vercel environment variables. The app contains only the public Firebase web config.
 
@@ -92,7 +92,7 @@ Key design decisions:
 | Push | Expo Push Service → FCM v1 | free; uses Firebase Cloud Messaging on Android |
 | Images | FLUX.1-schnell on Cloudflare Workers AI (generation) + Cloudinary (hosting) | Hugging Face Inference now needs paid credits; Cloudflare has a free daily allowance. Firebase Storage is not free |
 | Payments | Razorpay Test Mode | no KYC needed |
-| Maps | Leaflet + OpenStreetMap / CARTO tiles + Nominatim | no API key or credit card |
+| Maps | Leaflet + OpenStreetMap tiles + Nominatim | no API key or credit card |
 | SMS / Email | TextBee (Android SMS gateway) / EmailJS | free |
 
 ---
@@ -119,7 +119,8 @@ EMAILJS_SERVICE_ID=...
 EMAILJS_CUSTOMER_TEMPLATE_ID=...
 EMAILJS_ADMIN_TEMPLATE_ID=...
 EMAILJS_PUBLIC_KEY=...
-EMAILJS_PRIVATE_KEY=...        # optional (EmailJS strict mode)
+EMAILJS_PRIVATE_KEY=...        # needed for server-side requests (EmailJS > Account > Security)
+ADMIN_SIGNUP_CODE=...          # private code required to create an admin account in the app
 ADMIN_EMAIL=admin@califnco.com
 ```
 
@@ -150,6 +151,7 @@ These need the root `.env` file and `serviceAccount.json`.
 ```bash
 cd scripts && npm install
 node create-admin.js            # creates admin@califnco.com with role "admin"
+node live-check.js              # smoke test of the deployed backend (cleans up after itself)
 node seed-products.js           # 56 products + AI images → Cloudinary → Firestore
 firebase deploy --only firestore:rules
 ```

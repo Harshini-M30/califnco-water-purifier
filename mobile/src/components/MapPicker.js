@@ -1,4 +1,4 @@
-// Address picker on OpenStreetMap (Leaflet + CARTO tiles, no API key / credit card).
+// Address picker on OpenStreetMap (Leaflet + OSM tiles, no API key / credit card).
 // Reverse geocoding and search use OSM Nominatim.
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { WebView } from 'react-native-webview';
@@ -11,9 +11,9 @@ const html = (lat, lng) => `<!DOCTYPE html><html><head>
 .pin{width:34px;height:34px;border-radius:50% 50% 50% 0;background:#0B6BCB;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}</style>
 </head><body><div id="map"></div><script>
   var map = L.map('map', { zoomControl: false }).setView([${lat}, ${lng}], 16);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map);
   var icon = L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [34, 34], iconAnchor: [17, 34] });
   var marker = L.marker([${lat}, ${lng}], { draggable: true, icon: icon }).addTo(map);
@@ -37,7 +37,7 @@ const MapPicker = forwardRef(function MapPicker({ initial, onChange, style }, re
       ref={web}
       style={style}
       originWhitelist={['*']}
-      source={{ html: html(start.lat, start.lng), baseUrl: 'https://califnco.app' }}
+      source={{ html: html(start.lat, start.lng), baseUrl: process.env.EXPO_PUBLIC_API_URL }}
       onMessage={(e) => onChange(JSON.parse(e.nativeEvent.data))}
       javaScriptEnabled
       nestedScrollEnabled

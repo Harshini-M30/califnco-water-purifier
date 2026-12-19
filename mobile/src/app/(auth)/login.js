@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Alert, View } from 'react-native';
+import { router } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import AuthHeader from '../../components/AuthHeader';
-import { AppText, Button, Input, Screen } from '../../components/ui';
+import AuthScreen from '../../components/AuthScreen';
+import { AppText, Button, Input } from '../../components/ui';
 
 const friendlyError = (code = '') =>
   ({
     'auth/invalid-credential': 'Email or password is incorrect.',
     'auth/invalid-email': 'Please enter a valid email.',
+    'auth/user-disabled': 'This account has been disabled.',
     'auth/too-many-requests': 'Too many attempts. Try again in a few minutes.',
     'auth/network-request-failed': 'No internet connection.',
   })[code] || 'Could not sign in. Please try again.';
@@ -19,54 +20,48 @@ export default function Login() {
   const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
   const onLogin = async () => {
-    if (!email || !password) return Alert.alert('Missing details', 'Enter your email and password.');
+    const next = { email: !email.trim() && 'Enter your email', password: !password && 'Enter your password' };
+    setErrors(next);
+    if (next.email || next.password) return;
     setBusy(true);
     try {
       await login(email, password);
     } catch (e) {
-      Alert.alert('Sign in failed', friendlyError(e.code));
+      setErrors({ [e.code === 'auth/invalid-email' ? 'email' : 'password']: friendlyError(e.code) });
     } finally {
       setBusy(false);
     }
   };
 
   const onForgot = async () => {
-    if (!email) return Alert.alert('Reset password', 'Enter your email above first.');
+    if (!email.trim()) return setErrors({ email: 'Enter your email first, then tap Forgot password' });
     try {
       await resetPassword(email);
-      Alert.alert('Check your inbox', 'We sent a password reset link to ' + email);
+      Alert.alert('Check your inbox', `If ${email.trim()} has an account, a password reset link is on its way.`);
     } catch (e) {
-      Alert.alert('Error', friendlyError(e.code));
+      setErrors({ email: friendlyError(e.code) });
     }
   };
 
+  const line = <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />;
   return (
-    <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled">
-          <AuthHeader title="Welcome back" subtitle="Pure water, delivered to your door." />
-          <View style={{ padding: 24 }}>
-            <Input label="Email" icon="mail-outline" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
-            <Input label="Password" icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
-            <AppText onPress={onForgot} variant="label" style={{ color: colors.primary, alignSelf: 'flex-end', marginBottom: 20 }}>
-              Forgot password?
-            </AppText>
-            <Button title="Sign In" onPress={onLogin} loading={busy} />
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 24 }}>
-              <AppText muted>New here? </AppText>
-              <Link href="/register">
-                <AppText variant="label" style={{ color: colors.primary }}>Create an account</AppText>
-              </Link>
-            </View>
-            <AppText variant="small" muted style={{ textAlign: 'center', marginTop: 28 }}>
-              Customers, dealers and admins all sign in here.
-            </AppText>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+    <AuthScreen title="Welcome back" subtitle="For customers, dealers and admins.">
+      <Input label="Email" icon="mail-outline" value={email} onChangeText={setEmail} error={errors.email} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@example.com" />
+      <Input label="Password" icon="lock-closed-outline" value={password} onChangeText={setPassword} error={errors.password} secureTextEntry autoComplete="current-password" placeholder="Your password" onSubmitEditing={onLogin} returnKeyType="go" style={{ marginBottom: 4 }} />
+      <AppText onPress={onForgot} accessibilityRole="button" variant="label" style={{ color: colors.primary, alignSelf: 'flex-end', paddingVertical: 10, marginBottom: 14 }}>
+        Forgot password?
+      </AppText>
+      <Button title="Sign in" iconRight="arrow-forward" onPress={onLogin} loading={busy} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 24 }}>
+        {line}
+        <AppText variant="small" muted style={{ marginHorizontal: 12 }}>New to Califnco?</AppText>
+        {line}
+      </View>
+      <Button title="Create an account" variant="outline" onPress={() => router.push('/register')} />
+    </AuthScreen>
   );
 }

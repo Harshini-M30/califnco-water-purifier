@@ -1,11 +1,18 @@
 import { useState } from 'react';
-import { Alert, FlatList, ScrollView, View } from 'react-native';
-import { AppText, Badge, Button, Card, Chip, EmptyState, FadeIn, Loader, Row, Screen } from '../../components/ui';
+import { Alert, Animated, ScrollView, View } from 'react-native';
+import LargeHeader, { useLargeHeaderHeight } from '../../components/LargeHeader';
+import { useTabBarSpace } from '../../components/TabBar';
+import { AppText, Badge, Button, Card, Chip, EmptyState, FadeIn, ListSkeleton, Row, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAllDocs } from '../../lib/hooks';
+import { useScreenScroll } from '../../lib/scroll';
+import { space } from '../../constants/theme';
 import { formatDate, titleCase } from '../../lib/format';
 
 export default function AdminDealers() {
+  const headerHeight = useLargeHeaderHeight();
+  const tabSpace = useTabBarSpace();
+  const { scrollY, onScroll } = useScreenScroll();
   const { data, loading } = useAllDocs('dealers');
   const [filter, setFilter] = useState('pending');
   const [busy, setBusy] = useState(null);
@@ -21,17 +28,27 @@ export default function AdminDealers() {
     }
   };
 
-  if (loading) return <Loader />;
+  if (loading) {
+    return (
+      <Screen>
+        <View style={{ paddingTop: headerHeight, paddingHorizontal: space.gutter }}><ListSkeleton /></View>
+        <LargeHeader title="Dealers" subtitle="Approve or reject applications" scrollY={scrollY} />
+      </Screen>
+    );
+  }
   const list = data.filter((d) => filter === 'all' || d.status === filter);
 
   return (
     <Screen>
-      <FlatList
+      <Animated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
         data={list}
         keyExtractor={(d) => d.id}
-        contentContainerStyle={{ padding: 14, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: space.gutter, paddingBottom: tabSpace + 16, flexGrow: 1 }}
         ListHeaderComponent={
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16, marginHorizontal: -space.gutter }} contentContainerStyle={{ paddingHorizontal: space.gutter }}>
             {['pending', 'approved', 'rejected', 'all'].map((f) => (
               <Chip key={f} label={`${titleCase(f)} (${f === 'all' ? data.length : data.filter((d) => d.status === f).length})`} active={filter === f} onPress={() => setFilter(f)} />
             ))}
@@ -39,16 +56,16 @@ export default function AdminDealers() {
         }
         ListEmptyComponent={<EmptyState icon="storefront-outline" title={`No ${filter} dealers`} />}
         renderItem={({ item: d, index }) => (
-          <FadeIn delay={index * 40}>
-            <Card style={{ marginBottom: 10 }}>
+          <FadeIn delay={Math.min(index, 6) * 50}>
+            <Card style={{ marginBottom: space.gap }}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <View style={{ flex: 1 }}>
                   <AppText variant="h3">{d.businessName}</AppText>
-                  <AppText variant="small" muted>{d.name} · {d.city}, {d.state}</AppText>
+                  <AppText variant="small" muted>{d.name}, {d.city}</AppText>
                 </View>
                 <Badge status={d.status} />
               </Row>
-              <AppText variant="small" muted style={{ marginTop: 6 }}>{d.email} · {d.phone}</AppText>
+              <AppText variant="small" muted style={{ marginTop: 6 }}>{d.email}{'\n'}{d.phone}</AppText>
               {!!d.gstin && <AppText variant="small" muted>GSTIN: {d.gstin}</AppText>}
               <AppText variant="small" muted>Applied {formatDate(d.createdAt)}</AppText>
               {d.status === 'pending' && (
@@ -61,6 +78,7 @@ export default function AdminDealers() {
           </FadeIn>
         )}
       />
+      <LargeHeader title="Dealers" subtitle="Approve or reject applications" scrollY={scrollY} />
     </Screen>
   );
 }
