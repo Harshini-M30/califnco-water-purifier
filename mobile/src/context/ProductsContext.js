@@ -28,7 +28,8 @@ export function ProductsProvider({ children }) {
 
   const value = useMemo(() => {
     const byId = Object.fromEntries(products.map((p) => [p.id, p]));
-    const categories = [...new Set(products.map((p) => p.category))];
+    // Ordered by each category's last product, so a new product at the top does not move its category.
+    const categories = [...new Set([...products].reverse().map((p) => p.category))].reverse();
     return { products, byId, categories, loading, error };
   }, [products, loading, error]);
 

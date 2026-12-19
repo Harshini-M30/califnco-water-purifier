@@ -78,16 +78,16 @@ export default function ProductDetail() {
             <AppText variant="h1" style={{ marginTop: 8, fontSize: 24, lineHeight: 31 }}>{p.name}</AppText>
             <Row style={{ marginTop: 8 }}>
               <Ionicons name="star" size={16} color={colors.gold} />
-              <AppText variant="label" style={{ marginLeft: 5 }}>{Number(p.rating).toFixed(1)}</AppText>
-              <AppText variant="small" muted style={{ marginLeft: 6 }}>{p.reviewCount} reviews</AppText>
+              <AppText variant="label" style={{ marginLeft: 5 }}>{p.reviewCount ? Number(p.rating).toFixed(1) : 'New'}</AppText>
+              <AppText variant="small" muted style={{ marginLeft: 6 }}>{p.reviewCount ? `${p.reviewCount} reviews` : 'No reviews yet'}</AppText>
             </Row>
 
             <Row style={{ marginTop: 20, flexWrap: 'wrap' }}>
               <AppText style={{ fontSize: 30, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8 }}>{formatINR(price)}</AppText>
-              <AppText muted style={{ marginLeft: 10, textDecorationLine: 'line-through' }}>{formatINR(p.mrp)}</AppText>
-              <View style={[styles.offPill, { backgroundColor: colors.success + '1F' }]}>
+              {p.mrp > price && <AppText muted style={{ marginLeft: 10, textDecorationLine: 'line-through' }}>{formatINR(p.mrp)}</AppText>}
+              {p.mrp > price && <View style={[styles.offPill, { backgroundColor: colors.success + '1F' }]}>
                 <AppText variant="small" style={{ color: colors.success, fontWeight: '800' }}>{Math.round((1 - price / p.mrp) * 100)}% off</AppText>
-              </View>
+              </View>}
             </Row>
             <AppText variant="small" muted style={{ marginTop: 4 }}>
               {isDealer ? `Wholesale price. Retail ${formatINR(p.price)}. Minimum order ${min} units.` : 'Inclusive of all taxes.'}

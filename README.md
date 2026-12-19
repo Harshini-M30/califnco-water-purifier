@@ -39,7 +39,8 @@ Everything runs on free tiers.
   - Order detail drawer with status changes.
   - **Approve or reject dealers.**
   - **Service desk:** assign a technician, then move the job to in progress and completed.
-  - Product stock and visibility controls, and a users list.
+  - **Products:** add a product with a photo, or edit its name, prices, stock, description and visibility. The app updates live.
+  - Users list.
 - **Search box on every panel page** (Ctrl+K): type an order ID, product, dealer, user or phone number and press Enter to open it.
 - **Admin sign-up** with the private access code. New order emails go to the registered admins.
 - **Admin role inside the mobile app:** live orders, dealer approvals and service desk.

@@ -45,7 +45,7 @@ function ProductCard({ product, index = 0, width }) {
           )}
           <View style={styles.rating}>
             <Ionicons name="star" size={11} color={colors.gold} />
-            <AppText style={styles.ratingText}>{Number(product.rating).toFixed(1)}</AppText>
+            <AppText style={styles.ratingText}>{product.reviewCount ? Number(product.rating).toFixed(1) : 'New'}</AppText>
           </View>
         </View>
         <View style={styles.body}>
@@ -54,7 +54,7 @@ function ProductCard({ product, index = 0, width }) {
           <View style={styles.bottom}>
             <View style={{ flex: 1 }}>
               <AppText variant="price">{formatINR(price)}</AppText>
-              <AppText variant="small" muted style={{ textDecorationLine: 'line-through', fontSize: 12, lineHeight: 16 }}>{formatINR(was)}</AppText>
+              {was > price && <AppText variant="small" muted style={{ textDecorationLine: 'line-through', fontSize: 12, lineHeight: 16 }}>{formatINR(was)}</AppText>}
             </View>
             <PressScale
               haptic
