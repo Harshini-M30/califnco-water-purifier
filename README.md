@@ -127,6 +127,7 @@ EMAILJS_PRIVATE_KEY=...        # needed for server-side requests (EmailJS > Acco
 ADMIN_SIGNUP_CODE=...          # private code required to create an admin account (app or web panel)
 NEXT_PUBLIC_DEMO_EMAIL=...     # optional: demo login shown publicly on the admin sign-in page
 NEXT_PUBLIC_DEMO_PASSWORD=...  # optional: remove both to hide it
+NEXT_PUBLIC_DEMO_ACCESS_CODE=... # optional: also shows the admin access code in that box
 ADMIN_EMAIL=admin@califnco.com  # gets order emails only while no other admin has signed up
 ```
 

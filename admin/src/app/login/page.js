@@ -91,8 +91,8 @@ function LoginForm() {
   );
 }
 
-// Shown only when both values are set in the environment. They are public to anyone who opens this page.
-const DEMO = { email: process.env.NEXT_PUBLIC_DEMO_EMAIL, password: process.env.NEXT_PUBLIC_DEMO_PASSWORD };
+// Shown only when the email and password are set in the environment. All values are public to anyone who opens this page.
+const DEMO = { email: process.env.NEXT_PUBLIC_DEMO_EMAIL, password: process.env.NEXT_PUBLIC_DEMO_PASSWORD, accessCode: process.env.NEXT_PUBLIC_DEMO_ACCESS_CODE };
 
 function DemoLogin({ className = '' }) {
   if (!DEMO.email || !DEMO.password) return null;
@@ -104,7 +104,14 @@ function DemoLogin({ className = '' }) {
         <dd className="select-all break-all font-semibold">{DEMO.email}</dd>
         <dt className="text-slate-300">Password</dt>
         <dd className="select-all break-all font-semibold">{DEMO.password}</dd>
+        {DEMO.accessCode && (
+          <>
+            <dt className="text-slate-300">Access code</dt>
+            <dd className="select-all break-all font-semibold">{DEMO.accessCode}</dd>
+          </>
+        )}
       </dl>
+      {DEMO.accessCode && <p className="mt-3 text-[13px] text-slate-300">The access code is only needed to create a new admin account.</p>}
     </div>
   );
 }
