@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { Badge, Button, Card, Empty, Live, PageHeader, Tabs } from '@/components/ui';
-import { adminApi, fmtDate, useLiveCollection } from '@/lib/client';
+import { Check, Store, X } from 'lucide-react';
+import { Badge, Button, Card, Empty, Live, Notice, PageHeader, Tabs, Toolbar } from '@/components/ui';
+import { adminApi, fmtDate, matches, useLiveCollection, useUrlSearch } from '@/lib/client';
 
 export default function DealersPage() {
   const { data, loading, error } = useLiveCollection('dealers');
   const [filter, setFilter] = useState('pending');
+  const [search, setSearch] = useUrlSearch();
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState('');
 
@@ -28,11 +30,12 @@ export default function DealersPage() {
   };
 
   const count = (s) => data.filter((d) => d.status === s).length;
-  const list = data.filter((d) => filter === 'all' || d.status === filter);
+  const list = data.filter((d) => (search.trim() ? matches(search, d.businessName, d.name, d.email, d.phone, d.city) : filter === 'all' || d.status === filter));
 
   return (
     <>
       <PageHeader title="Dealers" subtitle="Approve dealers to unlock wholesale pricing in their app." right={<Live />} />
+      <Toolbar search={search} onSearch={setSearch} placeholder="Business, name or phone">
       <Tabs
         value={filter}
         onChange={setFilter}
@@ -43,11 +46,13 @@ export default function DealersPage() {
           { value: 'all', label: `All (${data.length})` },
         ]}
       />
-      {msg && <p className="mb-4 rounded-lg bg-sky-50 p-3 text-sm text-sky-700">{msg}</p>}
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      </Toolbar>
+      <Notice>{msg}</Notice>
+      <Notice tone="error">{error}</Notice>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {list.map((d) => (
-          <Card key={d.id} className="p-5">
+        {list.map((d, i) => (
+          <div key={d.id} className="rise" style={{ '--i': Math.min(i, 8) }}>
+          <Card className="lift h-full p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-lg font-semibold">{d.businessName}</p>
@@ -66,14 +71,15 @@ export default function DealersPage() {
             </dl>
             {d.status === 'pending' && (
               <div className="mt-5 flex gap-2">
-                <Button variant="success" className="flex-1" loading={busy === d.id + 'approved'} onClick={() => decide(d, 'approved')}>✓ Approve</Button>
-                <Button variant="danger" className="flex-1" loading={busy === d.id + 'rejected'} onClick={() => decide(d, 'rejected')}>✕ Reject</Button>
+                <Button variant="success" className="flex-1" loading={busy === d.id + 'approved'} onClick={() => decide(d, 'approved')}><Check className="h-4 w-4" /> Approve</Button>
+                <Button variant="danger" className="flex-1" loading={busy === d.id + 'rejected'} onClick={() => decide(d, 'rejected')}><X className="h-4 w-4" /> Reject</Button>
               </div>
             )}
           </Card>
+          </div>
         ))}
       </div>
-      {!loading && !list.length && <Empty>No {filter} dealers</Empty>}
+      {!loading && !list.length && <Empty icon={Store}>{search.trim() ? 'No dealer matches your search.' : `No ${filter === 'all' ? '' : filter + ' '}dealers.`}</Empty>}
     </>
   );
 }

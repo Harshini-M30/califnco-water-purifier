@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { Badge, Button, Card, Empty, Live, PageHeader, Tabs } from '@/components/ui';
-import { adminApi, fmtDate, title, useLiveCollection } from '@/lib/client';
+import { Wrench } from 'lucide-react';
+import { Badge, Button, Card, Empty, Live, Notice, PageHeader, Tabs, Toolbar } from '@/components/ui';
+import { adminApi, fmtDate, matches, title, useLiveCollection, useUrlSearch } from '@/lib/client';
 
 const NEXT = { requested: 'assigned', assigned: 'in_progress', in_progress: 'completed' };
 const TECHS = ['Ravi Kumar', 'Suresh M', 'Priya S', 'Arun Raj'];
@@ -9,6 +10,7 @@ const TECHS = ['Ravi Kumar', 'Suresh M', 'Priya S', 'Arun Raj'];
 export default function ServiceDesk() {
   const { data, loading, error } = useLiveCollection('serviceBookings');
   const [filter, setFilter] = useState('open');
+  const [search, setSearch] = useUrlSearch();
   const [tech, setTech] = useState({});
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState('');
@@ -28,11 +30,14 @@ export default function ServiceDesk() {
   };
 
   const open = data.filter((b) => !['completed', 'cancelled'].includes(b.status));
-  const list = filter === 'open' ? open : data.filter((b) => filter === 'all' || b.status === filter);
+  const list = search.trim()
+    ? data.filter((b) => matches(search, b.id.slice(0, 6), b.serviceType, b.userName, b.phone, b.technician))
+    : filter === 'open' ? open : data.filter((b) => filter === 'all' || b.status === filter);
 
   return (
     <>
       <PageHeader title="Service Desk" subtitle="Installation, repair, filter change and AMC requests from the app." right={<Live />} />
+      <Toolbar search={search} onSearch={setSearch} placeholder="Ref, customer or technician">
       <Tabs
         value={filter}
         onChange={setFilter}
@@ -43,15 +48,17 @@ export default function ServiceDesk() {
           { value: 'all', label: `All (${data.length})` },
         ]}
       />
-      {msg && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{msg}</p>}
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      </Toolbar>
+      <Notice tone="error">{msg}</Notice>
+      <Notice tone="error">{error}</Notice>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {list.map((b) => (
-          <Card key={b.id} className="p-5">
+        {list.map((b, i) => (
+          <div key={b.id} className="rise" style={{ '--i': Math.min(i, 8) }}>
+          <Card className="lift h-full p-5">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-lg font-semibold">{b.serviceType}</p>
-                <p className="text-xs font-mono text-slate-400">REF {b.id.slice(0, 6).toUpperCase()}</p>
+                <p className="text-[13px] text-muted">Ref {b.id.slice(0, 6).toUpperCase()}</p>
               </div>
               <Badge status={b.status} />
             </div>
@@ -68,7 +75,7 @@ export default function ServiceDesk() {
               <select
                 value={tech[b.id] || ''}
                 onChange={(e) => setTech((t) => ({ ...t, [b.id]: e.target.value }))}
-                className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-4 w-full h-11 rounded-xl border border-line bg-canvas px-3 text-sm"
               >
                 <option value="">Assign technician…</option>
                 {TECHS.map((t) => <option key={t}>{t}</option>)}
@@ -83,9 +90,10 @@ export default function ServiceDesk() {
               </div>
             )}
           </Card>
+          </div>
         ))}
       </div>
-      {!loading && !list.length && <Empty>No service requests here</Empty>}
+      {!loading && !list.length && <Empty icon={Wrench}>No service visits here.</Empty>}
     </>
   );
 }

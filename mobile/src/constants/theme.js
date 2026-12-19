@@ -14,11 +14,17 @@ export const gradients = {
   dealer: ['#063B3A', '#0B7A72', '#14B8A6'],
   brand: ['#0E6BE8', '#14B8A6'],
   button: ['#0E5BD0', '#2A86FF'],
-  admin: ['#1E1B4B', '#4338CA', '#6366F1'],
+  admin: ['#071A33', '#0B2545', '#0E4DA4'],
   offer1: ['#0E6BE8', '#3B8BFF'],
   offer2: ['#0B7A72', '#14B8A6'],
   offer3: ['#7C3AED', '#C084FC'],
 };
+
+/** One colour per product category and service type, so they are easy to tell apart. */
+export const tints = { blue: '#0E6BE8', teal: '#0D9488', violet: '#7C3AED', amber: '#D97706', rose: '#DB2777', indigo: '#4F46E5', green: '#15803D' };
+
+/** Header gradient for the signed-in role. */
+export const roleGradient = (role) => gradients[role] || gradients.hero;
 
 export const lightColors = {
   ...palette,

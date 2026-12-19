@@ -22,6 +22,7 @@ function TabItem({ options, focused, onPress, onLongPress }) {
     Animated.spring(v, { toValue: focused ? 1 : 0, useNativeDriver: nativeDriver, speed: 18, bounciness: 8 }).start();
   }, [focused, v]);
   const color = focused ? colors.primary : colors.textMuted;
+  const iconColor = focused ? '#fff' : colors.textMuted;
   const badge = options.tabBarBadge;
 
   return (
@@ -34,7 +35,7 @@ function TabItem({ options, focused, onPress, onLongPress }) {
       style={styles.item}
     >
       <Animated.View style={[styles.iconBox, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }]}>
-        <Ionicons name={focused ? options.tabIcon : `${options.tabIcon}-outline`} size={22} color={color} />
+        <Ionicons name={focused ? options.tabIcon : `${options.tabIcon}-outline`} size={21} color={iconColor} />
         {!!badge && (
           <View style={[styles.badge, { backgroundColor: colors.danger, borderColor: colors.surface }]}>
             <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
@@ -69,7 +70,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab }) {
     >
       <Animated.View
         pointerEvents="none"
-        style={[styles.pill, { left: (tabW - PILL) / 2, backgroundColor: colors.primarySoft, transform: [{ translateX: x }] }]}
+        style={[styles.pill, { left: (tabW - PILL) / 2, backgroundColor: colors.primary, transform: [{ translateX: x }] }]}
       />
       {state.routes.map((route, i) => {
         const focused = state.index === i;

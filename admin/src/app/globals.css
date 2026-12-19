@@ -1,22 +1,76 @@
 @import "tailwindcss";
 
+/* 60% canvas + white, 30% navy and blue, 10% gold accent. */
 @theme inline {
   --font-sans: var(--font-inter);
+  --color-canvas: #f1f5fb;
+  --color-navy: #0b2545;
+  --color-navy-deep: #071a33;
+  --color-brand: #0e6be8;
+  --color-brand-soft: #e6f0fe;
+  --color-gold: #f5b544;
+  --color-gold-soft: #fef4de;
+  --color-line: #e1e9f4;
+  --color-muted: #5b6d87;
 }
 
 body {
-  background: #f4f8fc;
-  color: #0e1b2a;
+  background: var(--color-canvas);
+  color: #0b1b33;
 }
+
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+/* Cards slide up one after another: set --i for the position in the row. */
+.rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+.lift { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; }
+.lift:hover { transform: translateY(-5px); box-shadow: 0 22px 40px -18px rgba(11, 37, 69, 0.3); }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.float { animation: float 4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }
+
+@keyframes bubble {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-110vh) scale(1.15); opacity: 0; }
+}
+.bubble { position: absolute; bottom: -90px; border-radius: 9999px; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06)); animation: bubble linear infinite; }
+
+@keyframes grow { from { transform: scaleY(0); } }
+.grow { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-x { transform-origin: left; animation: grow-x 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 1; transform: none; }
 }
 .toast-in { animation: toast-in 0.3s ease-out; }
 
+@keyframes drawer-in { from { transform: translateX(100%); } }
+.drawer-in { animation: drawer-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes menu-in { from { transform: translateX(-100%); } }
+.menu-in { animation: menu-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fade-in { from { opacity: 0; } }
+.fade-in { animation: fade-in 0.2s ease-out; }
+
 @keyframes row-flash {
-  from { background-color: #dcfce7; }
+  from { background-color: #fdeec9; }
   to { background-color: transparent; }
 }
-.row-new { animation: row-flash 3s ease-out; }
+.row-new { animation: row-flash 4s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .bubble { display: none; }
+}

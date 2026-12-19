@@ -76,7 +76,7 @@ const RAW = [
 ];
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const round9 = (n) => Math.max(99, Math.round(n / 10) * 10 - 1);
+const round9 = (n) => Math.max(9, Math.round(n / 10) * 10 - 1);
 
 export const CATALOG = RAW.map(([name, category, price, minDealerQty, look, specs, description], i) => ({
   id: slug(name).slice(0, 60),

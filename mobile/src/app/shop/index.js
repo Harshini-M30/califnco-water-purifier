@@ -12,7 +12,7 @@ import OfferCarousel from '../../components/OfferCarousel';
 import ProductCard from '../../components/ProductCard';
 import { TAB_BAR_HEIGHT, useTabBarSpace } from '../../components/TabBar';
 import { AppText, Chip, EmptyState, FadeIn, FocusedStatusBar, PressScale, Screen, Skeleton } from '../../components/ui';
-import { fonts, gradients, radius, shadow, space } from '../../constants/theme';
+import { fonts, gradients, radius, shadow, space, tints } from '../../constants/theme';
 import { formatINR } from '../../lib/format';
 import { tabBarHidden, useScreenScroll } from '../../lib/scroll';
 
@@ -26,6 +26,16 @@ const CATEGORY_ICONS = {
   'Spares & Accessories': 'construct',
 };
 
+const CATEGORY_TINTS = {
+  All: tints.blue,
+  'RO Purifiers': tints.blue,
+  'UV & UF Purifiers': tints.amber,
+  'Water Dispensers': tints.rose,
+  Pumps: tints.violet,
+  'Filters & Cartridges': tints.teal,
+  'Spares & Accessories': tints.indigo,
+};
+
 const SORTS = [
   { key: 'popular', label: 'Popular' },
   { key: 'low', label: 'Price: low to high' },
@@ -33,10 +43,10 @@ const SORTS = [
 ];
 
 const TRUST = [
-  ['shield-checkmark', 'Genuine'],
-  ['flash', 'Fast delivery'],
-  ['construct', 'Free install'],
-  ['lock-closed', 'Secure pay'],
+  ['shield-checkmark', 'Genuine', tints.green],
+  ['flash', 'Fast delivery', tints.amber],
+  ['construct', 'Free install', tints.violet],
+  ['lock-closed', 'Secure pay', tints.blue],
 ];
 
 // Header layout (below the status bar): action row, headline that scrolls away, search field.
@@ -154,9 +164,9 @@ export default function Home() {
       {!search && (
         <>
           <FadeIn style={styles.trust}>
-            {TRUST.map(([icon, label]) => (
+            {TRUST.map(([icon, label, tint]) => (
               <View key={label} style={{ alignItems: 'center', flex: 1 }}>
-                <Ionicons name={icon} size={20} color={isDealer ? colors.accent : colors.primary} />
+                <View style={[styles.trustIcon, { backgroundColor: tint + (isDark ? '3D' : '1A') }]}><Ionicons name={icon} size={19} color={isDark ? '#fff' : tint} /></View>
                 <AppText variant="small" muted numberOfLines={1} style={{ fontSize: 11.5, marginTop: 4, fontWeight: '600' }}>{label}</AppText>
               </View>
             ))}
@@ -170,12 +180,13 @@ export default function Home() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.gutter, gap: 10 }}>
           {['All', ...categories].map((c) => {
             const on = category === c;
+            const tint = CATEGORY_TINTS[c] || tints.blue;
             return (
               <PressScale key={c} haptic to={0.93} onPress={() => setCategory(c)} accessibilityState={{ selected: on }} style={styles.cat}>
-                <View style={[styles.catIcon, { backgroundColor: on ? colors.primary : colors.surface, borderColor: on ? colors.primary : colors.border }]}>
-                  <Ionicons name={CATEGORY_ICONS[c] || 'grid'} size={25} color={on ? '#fff' : colors.primary} />
+                <View style={[styles.catIcon, { backgroundColor: on ? tint : tint + (isDark ? '3D' : '1A'), borderColor: on ? tint : 'transparent' }]}>
+                  <Ionicons name={CATEGORY_ICONS[c] || 'grid'} size={25} color={on || isDark ? '#fff' : tint} />
                 </View>
-                <AppText variant="small" numberOfLines={2} style={{ marginTop: 8, textAlign: 'center', fontSize: 12, lineHeight: 16, fontWeight: on ? '700' : '500', color: on ? colors.primary : colors.text }}>
+                <AppText variant="small" numberOfLines={2} style={{ marginTop: 8, textAlign: 'center', fontSize: 12, lineHeight: 16, fontWeight: on ? '700' : '500', color: colors.text }}>
                   {c === 'All' ? 'All products' : c}
                 </AppText>
               </PressScale>
@@ -236,7 +247,7 @@ export default function Home() {
         <Animated.View style={[styles.cartBar, { bottom: tabSpace + 12, transform: [{ translateY: tabBarHidden.interpolate({ inputRange: [0, 1], outputRange: [0, TAB_BAR_HEIGHT] }) }] }]}>
           <FadeIn>
             <PressScale haptic onPress={() => router.navigate('/shop/cart')} accessibilityLabel="View cart" style={[styles.cartBtn, shadow('#0B2545', 4)]}>
-              <View style={styles.cartIcon}><Ionicons name="cart" size={18} color="#fff" /></View>
+              <View style={styles.cartIcon}><Ionicons name="cart" size={18} color="#0B2545" /></View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <AppText variant="small" style={{ color: 'rgba(255,255,255,0.75)' }}>{count} {count === 1 ? 'item' : 'items'}</AppText>
                 <AppText variant="label" style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{formatINR(subtotal)}</AppText>
@@ -263,10 +274,11 @@ const styles = StyleSheet.create({
   badgeText: { color: '#0B1B33', fontSize: 10, lineHeight: 13, fontWeight: '800' },
   search: { position: 'absolute', left: space.gutter, right: space.gutter, bottom: 18, height: 50, borderRadius: radius.md, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' },
   trust: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 20 },
+  trustIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   cat: { width: 82, alignItems: 'center' },
   catIcon: { width: 62, height: 62, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   listTitle: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.gutter, marginTop: space.section, marginBottom: 12 },
   cartBar: { position: 'absolute', left: space.gutter, right: space.gutter, zIndex: 5 },
   cartBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0B2545', borderRadius: radius.lg, paddingHorizontal: 14, height: 62 },
-  cartIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#14B8A6', alignItems: 'center', justifyContent: 'center' },
+  cartIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#F5B544', alignItems: 'center', justifyContent: 'center' },
 });

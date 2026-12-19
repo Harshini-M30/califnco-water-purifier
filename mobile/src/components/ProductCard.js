@@ -39,8 +39,8 @@ function ProductCard({ product, index = 0, width }) {
         <View style={[styles.imgWrap, { backgroundColor: colors.imageBg }]}>
           <Image source={{ uri: product.imageUrl }} style={styles.img} contentFit="contain" transition={300} />
           {off > 0 && (
-            <View style={[styles.off, { backgroundColor: isDealer ? colors.accent : colors.primaryDark }]}>
-              <AppText style={styles.offText}>{off}% OFF</AppText>
+            <View style={[styles.off, { backgroundColor: isDealer ? '#0B7A72' : colors.gold }]}>
+              <AppText style={[styles.offText, { color: isDealer ? '#fff' : '#0B2545' }]}>{off}% OFF</AppText>
             </View>
           )}
           <View style={styles.rating}>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   imgWrap: { aspectRatio: 1, padding: 12, borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1, overflow: 'hidden' },
   img: { width: '100%', height: '100%' },
   off: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  offText: { color: '#fff', fontSize: 10.5, lineHeight: 14, fontWeight: '800', letterSpacing: 0.3 },
+  offText: { fontSize: 10.5, lineHeight: 14, fontWeight: '800', letterSpacing: 0.3 },
   rating: { position: 'absolute', right: 10, bottom: 8, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   ratingText: { color: '#0B1B33', fontSize: 11.5, lineHeight: 15, fontWeight: '700', marginLeft: 3 },
   body: { padding: 12 },

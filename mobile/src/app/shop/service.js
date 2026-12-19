@@ -12,10 +12,12 @@ import { AppText, Badge, Button, Card, Chip, EmptyState, FadeIn, Input, Keyboard
 import { api } from '../../lib/api';
 import { useMyDocs } from '../../lib/hooks';
 import { formatDate } from '../../lib/format';
-import { gradients, radius, SERVICE_TYPES, space, TIME_SLOTS } from '../../constants/theme';
+import { gradients, radius, SERVICE_TYPES, space, TIME_SLOTS, tints } from '../../constants/theme';
 import { useScreenScroll } from '../../lib/scroll';
 
 const SERVICE_ICONS = { Installation: 'hammer', Repair: 'build', 'Filter Replacement': 'filter', 'AMC Service': 'calendar', 'Water Quality Test': 'flask' };
+
+const SERVICE_TINTS = { Installation: tints.blue, Repair: tints.rose, 'Filter Replacement': tints.teal, 'AMC Service': tints.violet, 'Water Quality Test': tints.amber };
 
 /** Local calendar date. toISOString() would give the previous day for early-morning IST bookings. */
 const isoDay = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -28,7 +30,7 @@ const nextDays = () =>
   });
 
 export default function Service() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { profile } = useAuth();
   const { data: bookings, loading } = useMyDocs('serviceBookings');
   const insets = useSafeAreaInsets();
@@ -84,7 +86,7 @@ export default function Service() {
         contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: space.gutter, paddingBottom: tabSpace + 16, flexGrow: 1 }}
       >
         <FadeIn>
-          <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={gradients.offer2} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.ring} />
             <AppText variant="h2" style={{ color: '#fff' }}>Doorstep service</AppText>
             <AppText style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, marginRight: 70 }}>A technician visits at the time you choose.</AppText>
@@ -97,7 +99,7 @@ export default function Service() {
         <FadeIn delay={80} style={styles.types}>
           {SERVICE_TYPES.map((t) => (
             <PressScale key={t} haptic to={0.94} onPress={() => book(t)} style={[styles.type, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={[styles.typeIcon, { backgroundColor: colors.primarySoft }]}><Ionicons name={SERVICE_ICONS[t]} size={20} color={colors.primary} /></View>
+              <View style={[styles.typeIcon, { backgroundColor: SERVICE_TINTS[t] + (isDark ? '3D' : '1A') }]}><Ionicons name={SERVICE_ICONS[t]} size={20} color={isDark ? '#fff' : SERVICE_TINTS[t]} /></View>
               <AppText variant="label" numberOfLines={2} style={{ flex: 1, marginLeft: 10, fontSize: 13, lineHeight: 18 }}>{t}</AppText>
             </PressScale>
           ))}

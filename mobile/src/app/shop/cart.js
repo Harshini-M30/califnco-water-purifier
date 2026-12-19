@@ -107,8 +107,8 @@ export default function Cart() {
         scrollY={scrollY}
         right={
           lines.length > 0 && (
-            <PressScale to={0.9} onPress={confirmClear} accessibilityLabel="Empty cart" style={[styles.clear, { backgroundColor: colors.surfaceAlt }]}>
-              <Ionicons name="trash-outline" size={19} color={colors.textMuted} />
+            <PressScale to={0.9} onPress={confirmClear} accessibilityLabel="Empty cart" style={[styles.clear, { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
+              <Ionicons name="trash-outline" size={19} color="#fff" />
             </PressScale>
           )
         }

@@ -1,10 +1,16 @@
 'use client';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Badge, Button, Card, Empty, Live, PageHeader, Tabs } from '@/components/ui';
-import { adminApi, fmtDate, inr, title, useLiveCollection } from '@/lib/client';
+import { Receipt, X } from 'lucide-react';
+import { Badge, Button, Empty, Live, Notice, PageHeader, Table, Tabs, Toolbar } from '@/components/ui';
+import { adminApi, fmtDate, inr, matches, title, useLiveCollection, useUrlSearch } from '@/lib/client';
 
 const FLOW = ['placed', 'confirmed', 'shipped', 'delivered'];
+const units = (o) => {
+  const n = o.items?.reduce((a, i) => a + i.qty, 0) || 0;
+  return `${n} ${n === 1 ? 'unit' : 'units'}`;
+};
 const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'placed', label: 'Placed' },
@@ -18,6 +24,13 @@ const FILTERS = [
 function OrderDrawer({ order, onClose }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
+  const open = Boolean(order);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
   if (!order) return null;
   const next = FLOW[FLOW.indexOf(order.orderStatus) + 1];
   const canChange = order.paymentStatus === 'paid' && !['delivered', 'cancelled'].includes(order.orderStatus);
@@ -35,14 +48,14 @@ function OrderDrawer({ order, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/40" onClick={onClose}>
-      <div className="toast-in h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fade-in fixed inset-0 z-40 flex justify-end bg-navy-deep/50" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={`Order ${order.id}`} className="drawer-in h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-mono text-lg font-bold">#{order.id}</p>
+            <p className="text-lg font-bold text-navy">#{order.id}</p>
             <p className="text-sm text-slate-500">{fmtDate(order.createdAt)}</p>
           </div>
-          <button onClick={onClose} className="text-2xl text-slate-400 hover:text-slate-700">×</button>
+          <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-muted hover:text-navy"><X className="h-5 w-5" /></button>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge status={order.role} />
@@ -72,16 +85,16 @@ function OrderDrawer({ order, onClose }) {
         )}
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-        <h3 className="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-400">Customer</h3>
+        <h3 className="mt-8 text-sm font-bold text-navy">Customer</h3>
         <p className="mt-2 font-medium">{order.userName}{order.businessName ? ` · ${order.businessName}` : ''}</p>
         <p className="text-sm text-slate-500">{order.userEmail} · {order.userPhone}</p>
 
-        <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-400">Delivery address</h3>
+        <h3 className="mt-6 text-sm font-bold text-navy">Delivery address</h3>
         <p className="mt-2 text-sm">{order.address?.house}{order.address?.landmark ? `, ${order.address.landmark}` : ''}</p>
         <p className="text-sm text-slate-500">{order.address?.area}</p>
         {order.address?.lat && (
           <a
-            className="mt-1 inline-block text-sm font-semibold text-sky-600"
+            className="mt-1 inline-block text-sm font-semibold text-brand"
             target="_blank"
             rel="noreferrer"
             href={`https://www.openstreetmap.org/?mlat=${order.address.lat}&mlon=${order.address.lng}#map=17/${order.address.lat}/${order.address.lng}`}
@@ -90,7 +103,7 @@ function OrderDrawer({ order, onClose }) {
           </a>
         )}
 
-        <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-400">Items</h3>
+        <h3 className="mt-6 text-sm font-bold text-navy">Items</h3>
         <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
           {order.items?.map((it) => (
             <div key={it.productId} className="flex items-center gap-3 p-3">
@@ -111,7 +124,7 @@ function OrderDrawer({ order, onClose }) {
           <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold"><span>Total</span><span>{inr(order.total)}</span></div>
         </div>
 
-        <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-400">Payment</h3>
+        <h3 className="mt-6 text-sm font-bold text-navy">Payment</h3>
         <p className="mt-2 text-xs text-slate-500">Razorpay order: <span className="font-mono">{order.razorpayOrderId}</span></p>
         <p className="text-xs text-slate-500">Razorpay payment: <span className="font-mono">{order.razorpayPaymentId || '—'}</span></p>
         {order.paymentError && <p className="text-xs text-red-500">{order.paymentError}</p>}
@@ -120,12 +133,13 @@ function OrderDrawer({ order, onClose }) {
   );
 }
 
-function OrdersView() {
+export default function OrdersPage() {
   const router = useRouter();
   const params = useSearchParams();
   const { data, loading, error } = useLiveCollection('orders');
   const [filter, setFilter] = useState('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlSearch();
+  const close = useCallback(() => router.push('/orders'), [router]);
   const known = useRef(null);
   const [fresh, setFresh] = useState(new Set());
   const selectedId = params.get('id');
@@ -144,66 +158,43 @@ function OrdersView() {
   }, [data, loading]);
 
   const list = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return data.filter((o) => {
       const f =
         filter === 'all' ||
         (filter === 'bulk' && o.isBulk) ||
         (filter === 'unpaid' && o.paymentStatus !== 'paid') ||
         (o.paymentStatus === 'paid' && o.orderStatus === filter);
-      return f && (!q || o.id.toLowerCase().includes(q) || o.userName?.toLowerCase().includes(q) || o.userPhone?.includes(q));
+      return f && matches(search, o.id, o.userName, o.userPhone, o.userEmail, o.businessName);
     });
   }, [data, filter, search]);
 
   return (
     <>
-      <PageHeader title="Orders" subtitle={`${data.length} orders · new orders appear automatically`} right={<Live />} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <PageHeader title="Orders" subtitle="New orders appear here on their own, no refresh needed." right={<Live />} />
+      <Toolbar search={search} onSearch={setSearch} placeholder="Order ID, name or phone">
         <Tabs value={filter} onChange={setFilter} options={FILTERS} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order ID, name, phone" className="mb-4 w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500" />
-      </div>
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-      <Card className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Order ID</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Items</th>
-              <th className="px-4 py-3">Amount</th>
-              <th className="px-4 py-3">Payment</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Placed</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
+      </Toolbar>
+      <Notice tone="error">{error}</Notice>
+      <Table
+        head={['Order ID', 'Customer', 'Items', 'Amount', 'Payment', 'Status', 'Placed']}
+        empty={!loading && !list.length && <Empty icon={Receipt}>{data.length ? 'No orders match this filter.' : 'No orders yet. A new order shows up here the moment it is placed in the app.'}</Empty>}
+      >
             {list.map((o) => (
-              <tr key={o.id} onClick={() => router.push(`/orders?id=${o.id}`)} className={`cursor-pointer hover:bg-slate-50 ${fresh.has(o.id) ? 'row-new' : ''}`}>
-                <td className="px-4 py-3 font-mono font-semibold">{o.id}</td>
+              <tr key={o.id} onClick={() => router.push(`/orders?id=${o.id}`)} className={`cursor-pointer transition hover:bg-brand-soft/50 ${fresh.has(o.id) ? 'row-new' : ''}`}>
+                <td className="whitespace-nowrap px-4 py-3 font-bold text-navy"><Link href={`/orders?id=${o.id}`} onClick={(e) => e.stopPropagation()}>{o.id}</Link></td>
                 <td className="px-4 py-3">
                   <p className="font-medium">{o.userName}</p>
                   <p className="text-xs text-slate-500">{title(o.role)}{o.businessName ? ` · ${o.businessName}` : ''}</p>
                 </td>
-                <td className="px-4 py-3 text-slate-600">{o.items?.reduce((a, i) => a + i.qty, 0)} units{o.isBulk ? ' · bulk' : ''}</td>
+                <td className="px-4 py-3 text-slate-600">{units(o)}{o.isBulk ? ', bulk' : ''}</td>
                 <td className="px-4 py-3 font-semibold">{inr(o.total)}</td>
                 <td className="px-4 py-3"><Badge status={o.paymentStatus} /></td>
                 <td className="px-4 py-3"><Badge status={o.orderStatus} /></td>
                 <td className="px-4 py-3 text-slate-500">{fmtDate(o.createdAt)}</td>
               </tr>
             ))}
-          </tbody>
-        </table>
-        {!loading && !list.length && <Empty>No orders match this filter</Empty>}
-      </Card>
-      <OrderDrawer order={selected} onClose={() => router.push('/orders')} />
+      </Table>
+      <OrderDrawer order={selected} onClose={close} />
     </>
-  );
-}
-
-export default function OrdersPage() {
-  return (
-    <Suspense>
-      <OrdersView />
-    </Suspense>
   );
 }

@@ -110,8 +110,10 @@ export async function notifyUser(uid, n) {
 export async function notifyAdmins({ title, body, data, email }) {
   const admins = await adminDb.collection('users').where('role', '==', 'admin').get();
   const tokens = admins.docs.map((d) => d.data().pushToken);
+  // Order emails go to the people who registered as admins. ADMIN_EMAIL is only the fallback.
+  const emails = [...new Set(admins.docs.map((d) => d.data().email).filter((e) => e && e !== process.env.ADMIN_EMAIL))];
   return Promise.allSettled([
     sendPush(tokens, { title, body, data }),
-    email ? sendEmail('admin', { to_email: process.env.ADMIN_EMAIL, to_name: 'Califnco Admin', ...email }) : null,
+    email ? sendEmail('admin', { to_email: emails.join(',') || process.env.ADMIN_EMAIL, to_name: 'Califnco Admin', ...email }) : null,
   ]);
 }
