@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
@@ -20,6 +20,12 @@ export default function OrderDetail() {
   const { data: o, loading } = useDocument('orders', id);
   const [busy, setBusy] = useState(null);
   const isAdmin = profile?.role === 'admin';
+
+  // A payment can finish after the payment page was closed. Ask the server once when an unpaid order is opened.
+  const unpaid = !!o && !isAdmin && o.paymentStatus !== 'paid';
+  useEffect(() => {
+    if (unpaid) api.checkPayment(id).catch(() => {});
+  }, [unpaid, id]);
 
   if (loading) return <Loader />;
   if (!o) return <EmptyState title="Order not found" />;

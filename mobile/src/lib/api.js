@@ -29,6 +29,7 @@ export const api = {
   registerAdmin: (payload) => request('/api/auth/register-admin', payload, { signedOut: true }),
   createOrder: (payload) => request('/api/orders', payload),
   verifyPayment: (payload) => request('/api/payments/verify', payload),
+  checkPayment: (orderId) => request('/api/payments/check', { orderId }),
   paymentFailed: (payload) => request('/api/payments/failed', payload),
   bookService: (payload) => request('/api/service', payload),
   // Admin actions (server re-checks the admin role)

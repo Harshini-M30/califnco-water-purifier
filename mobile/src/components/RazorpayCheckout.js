@@ -1,6 +1,6 @@
 // Razorpay Standard Checkout rendered inside a WebView (works in Expo Go and in the APK, no native SDK).
 // The payment result is posted back to React Native and then verified on the server.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -32,41 +32,50 @@ const buildHtml = (o) => `<!DOCTYPE html><html><head>
   send({ type: 'ready' });
 </script></body></html>`;
 
-export default function RazorpayCheckout({ visible, options, onSuccess, onDismiss, onFailed }) {
+export default function RazorpayCheckout({ visible, options, checking, onSuccess, onDismiss, onFailed, onInterrupted }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [state, setState] = useState('loading'); // loading | ready | unavailable
-  useEffect(() => setState('loading'), [options]);
+  const opened = useRef(false); // once the form was shown, the customer may already have paid
+  useEffect(() => {
+    opened.current = false;
+    setState('loading');
+  }, [options]);
   if (!options) return null;
   return (
-    <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onDismiss}>
+    <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => !checking && onDismiss()}>
       <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <WebView
+        {!checking && <WebView
           originWhitelist={['*']}
           source={{ html: buildHtml(options), baseUrl: 'https://checkout.razorpay.com' }}
           javaScriptEnabled
           domStorageEnabled
           setSupportMultipleWindows={false}
           onShouldStartLoadWithRequest={(req) => {
-            // UPI apps open via intent links; hand them to Android.
-            if (/^(upi|intent|tez|phonepe|paytmmp):/i.test(req.url)) {
+            // UPI and bank apps use their own link types; hand those to Android.
+            if (!/^(https?|about|data|blob|javascript):/i.test(req.url)) {
               Linking.openURL(req.url).catch(() => {});
               return false;
             }
             return true;
           }}
-          onError={() => setState('unavailable')}
+          onError={() => (opened.current ? onInterrupted() : setState('unavailable'))}
           onMessage={(e) => {
             const msg = JSON.parse(e.nativeEvent.data);
             if (msg.type === 'success') onSuccess(msg);
             else if (msg.type === 'failed') onFailed?.(msg.error);
             else if (msg.type === 'dismiss') onDismiss();
-            else setState(msg.type);
+            else {
+              opened.current = msg.type === 'ready';
+              setState(msg.type);
+            }
           }}
-        />
-        {state !== 'ready' && (
+        />}
+        {(checking || state !== 'ready') && (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}>
-            {state === 'loading' ? (
+            {checking ? (
+              <Loader label="Checking your payment…" />
+            ) : state === 'loading' ? (
               <Loader label="Opening secure payment…" />
             ) : (
               <EmptyState icon="cloud-offline-outline" title="Payment page did not load" subtitle="You have not been charged. Check your internet and try again." action={<Button title="Back to checkout" onPress={onDismiss} />} />

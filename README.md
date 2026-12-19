@@ -59,6 +59,7 @@ Everything runs on free tiers.
 │ Vercel: Next.js API routes (trusted backend) │──────────────────────┘
 │  /api/orders            price cart + Razorpay order                 │
 │  /api/payments/verify   HMAC signature check → mark paid → notify   │
+│  /api/payments/check    asks Razorpay if an interrupted order paid  │
 │  /api/service           book service visit                          │
 │  /api/admin/*           order status · dealer approval · service    │
 └───────┬──────────────┬──────────────┬────────────────┬──────────────┘
@@ -68,7 +69,7 @@ Everything runs on free tiers.
 
 Key design decisions:
 
-- **The client never sets prices or payment status.** Orders are created by `/api/orders`, which re-reads the prices from Firestore and uses wholesale prices for approved dealers. They are marked paid only after `/api/payments/verify` checks Razorpay's `HMAC_SHA256(order_id|payment_id, secret)`. The Firestore rules block every client write to `orders`, `payments` and `serviceBookings`.
+- **The client never sets prices or payment status.** Orders are created by `/api/orders`, which re-reads the prices from Firestore and uses wholesale prices for approved dealers. They are marked paid only after `/api/payments/verify` checks Razorpay's `HMAC_SHA256(order_id|payment_id, secret)`, or after `/api/payments/check` finds the captured payment through the Razorpay API. The Firestore rules block every client write to `orders`, `payments` and `serviceBookings`.
 - **The client can't change its own role.** At sign-up a user can only be a `customer`, or a `dealer` with status `pending`. Only the server can approve a dealer. Admin accounts are created only on the server: by [`scripts/create-admin.js`](scripts/create-admin.js), or from the sign-up screen of the app or the web panel with the private access code (`ADMIN_SIGNUP_CODE`).
 - **The order ID is the Firestore document ID** (e.g. `CAL-261219-4821`), so the app, the admin panel and the Firestore console all show the same ID.
 - **Secrets stay on the server:** the Razorpay secret, the Firebase service account, the TextBee key and the EmailJS keys exist only as Vercel environment variables. The app contains only the public Firebase web config.

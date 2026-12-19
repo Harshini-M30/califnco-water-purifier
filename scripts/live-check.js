@@ -45,6 +45,8 @@ try {
     400,
     'payments/verify: rejects forged signature',
   );
+  const unpaid = await call('/api/payments/check', { orderId: order.body.orderId }, token);
+  check(unpaid.status === 200 && unpaid.body.paid === false, 'payments/check: an unpaid order stays unpaid', JSON.stringify(unpaid));
   expect(await call('/api/service', {}, token), 400, 'service: validates the booking');
   for (const p of ['orders/status', 'dealers/decision', 'service/update']) {
     expect(await call(`/api/admin/${p}`, {}, token), 403, `admin/${p}: blocks customers`);

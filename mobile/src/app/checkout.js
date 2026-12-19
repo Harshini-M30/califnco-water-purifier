@@ -59,6 +59,8 @@ function CheckoutForm() {
   const [results, setResults] = useState([]);
   const [paying, setPaying] = useState(false);
   const [checkout, setCheckout] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const asking = useRef(false); // the page can report several errors in a row; check only once
 
   const isDealer = profile?.role === 'dealer';
   const discount = !isDealer && profile?.referredBy && !profile?.referralUsed ? REFERRAL_DISCOUNT : 0;
@@ -135,22 +137,56 @@ function CheckoutForm() {
     }
   };
 
-  const onPaid = async (r) => {
-    const orderId = checkout.orderId;
+  const closePayment = () => {
+    asking.current = false;
     setCheckout(null);
+    setChecking(false);
+    setPaying(false);
+  };
+
+  const onConfirmed = (orderId) => {
+    clear();
+    router.replace({ pathname: '/order-success', params: { id: orderId } });
+    closePayment();
+  };
+
+  /** Asks our server (which asks Razorpay) whether the order was paid. Used when the payment page gave no answer. */
+  const confirmWithServer = async (tries) => {
+    if (asking.current) return;
+    asking.current = true;
+    const { orderId } = checkout;
+    setChecking(true);
+    let reached = false;
+    for (let i = 0; i < tries; i++) {
+      if (i) await new Promise((done) => setTimeout(done, 2500));
+      try {
+        const { paid } = await api.checkPayment(orderId);
+        reached = true;
+        if (paid) return onConfirmed(orderId);
+      } catch {
+        // Offline for a moment: the next try may get through.
+      }
+    }
+    closePayment();
+    if (reached && tries === 1) return toast({ text: 'Payment cancelled. Your cart is saved.' });
+    Alert.alert(
+      reached ? 'Payment not completed' : 'We could not check your payment',
+      `If money was taken, do not pay again. Open order ${orderId} in My orders and it updates by itself.`,
+    );
+  };
+
+  const onPaid = async (r) => {
+    setChecking(true);
     try {
       await api.verifyPayment({
-        orderId,
+        orderId: checkout.orderId,
         razorpay_order_id: r.razorpay_order_id,
         razorpay_payment_id: r.razorpay_payment_id,
         razorpay_signature: r.razorpay_signature,
       });
-      clear();
-      router.replace({ pathname: '/order-success', params: { id: orderId } });
-    } catch (e) {
-      Alert.alert('We could not confirm your payment', `${e.message}\n\nIf money was taken, do not pay again. Keep your order number ${orderId} and contact support.`);
-    } finally {
-      setPaying(false);
+      onConfirmed(checkout.orderId);
+    } catch {
+      confirmWithServer(6);
     }
   };
 
@@ -263,10 +299,9 @@ function CheckoutForm() {
         options={checkout}
         onSuccess={onPaid}
         onFailed={onPayFailed}
-        onDismiss={() => {
-          setCheckout(null);
-          setPaying(false);
-        }}
+        checking={checking}
+        onDismiss={() => confirmWithServer(1)}
+        onInterrupted={() => confirmWithServer(6)}
       />
     </Screen>
   );
